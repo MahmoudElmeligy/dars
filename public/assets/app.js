@@ -584,6 +584,7 @@ async function viewAdmin() {
       <div>
         <h1>لوحة إدارة دَرْس</h1>
         <p class="admin-note">الطلبات اللي بتيجي من الفورم، والملفات المنشورة. كل تعديل بيتحفظ في صف واحد بس.</p>
+        <p class="admin-note">ملاحظة للنشر: توكن awel-deploy مش مسموح له بـ D1، فالهجرات بتتشغّل من <code>POST /api/admin/migrate</code> مش من wrangler d1.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <a class="btn btn-ghost btn-sm" href="/api/admin/signups.csv" download>نزّل الطلبات CSV</a>

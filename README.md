@@ -42,6 +42,8 @@ npx wrangler deploy
 npx wrangler d1 migrations apply dars-db --remote
 ```
 
+**ملاحظة مهمة:** توكن `awel-deploy` المستخدم في النشر **مش مسموح له بـ D1** (بيرجع Authentication error على `/d1/database`). فـ `wrangler d1 migrations apply` هيفشل لحد ما صلاحية D1:Edit تتضاف للتوكن. الهجرات بتتشغّل دلوقتي من مسار الإدارة اللي تحت.
+
 لو التوكن المستخدم مش مسموح له بـ D1 من الـ CLI، فيه مسار بديل جوه الـ Worker بيشغّل نفس ملفات الهجرة (نفس النص المستورد من `migrations/`):
 
 ```bash
