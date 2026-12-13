@@ -1,0 +1,29 @@
+name = "dars"
+compatibility_date = "2025-09-01"
+main = "src/worker.js"
+
+# الموقع بيخدم من الـ Worker الأول، والملفات الثابتة بتيجي من ASSETS
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+# أي مسار مش ملف ثابت بيرجع index.html والراوتر بيشتغل في المتصفح
+not_found_handling = "single-page-application"
+
+# قاعدة البيانات الحقيقية: D1 (SQLite). البيانات عايشة هنا، مش في الكود.
+[[d1_databases]]
+binding = "DB"
+database_name = "dars-db"
+database_id = "3c1be746-eeb2-4575-be48-887d9cdc7fb2"
+migrations_dir = "migrations"
+
+# KV للعدّاد بس (حد المعدل). مفيش أي سجل أساسي فيه.
+[[kv_namespaces]]
+binding = "RATE"
+id = "1383acc5a22e4a5a8d4b50765e744ff9"
+
+# ملفات الهجرة بتتحمّل كنص عشان الـ Worker يقدر يشغّلها لو التوكن مش مسموح له بـ D1 من الـ CLI
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
