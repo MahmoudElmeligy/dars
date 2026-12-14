@@ -313,6 +313,13 @@ async function viewSearch(params) {
   reveal();
 }
 
+// مسار التعديل أو الحذف: رسالة واتساب لمحمود فيها اسم الملف ورابطه
+const OWNER_WA = "201206150188";
+function reportLink(t) {
+  const msg = `عايز أعدّل أو أشيل ملف «${t.name}» (${t.subject} — ${t.city}) على دَرْس:\nhttps://dars.awel-shoghlana.workers.dev/t/${t.slug}`;
+  return `https://wa.me/${OWNER_WA}?text=${encodeURIComponent(msg)}`;
+}
+
 /* ------------------------------------------------------------- ملف المدرّس */
 
 async function viewTutor(slug) {
@@ -385,6 +392,11 @@ async function viewTutor(slug) {
                <p class="hint" style="margin-top:8px">الملفات الحقيقية بس اللي عليها زر واتساب شغال.</p>`
         }
         <a class="btn btn-ghost btn-block" href="/join">أنا مدرّس وعايز ملف زي ده</a>
+        ${
+          t.whatsapp
+            ? `<a class="report-link" href="${reportLink(t)}" target="_blank" rel="noopener">${ic("chat")} بلّغ عن تعديل أو حذف</a>`
+            : ""
+        }
         <hr>
         <div class="mini-list">
           <div>${ic("check")} مفيش عمولة على الحصص</div>
@@ -412,6 +424,33 @@ async function viewJoin() {
   <section class="section" style="padding-top:26px;border-top:0">
     <div class="wrap">
       <form class="form-card" id="join-form" novalidate>
+        <div class="publish-panel">
+          <h2 class="publish-title">${ic("shield")} قبل ما تكتب: إيه اللي هيظهر لكل الناس</h2>
+          <div class="publish-cols">
+            <div>
+              <h3>هيظهر في ملفك العام</h3>
+              <ul>
+                <li>الاسم اللي هتكتبه هنا</li>
+                <li>رقم الواتساب، كزر تواصل — أي حد يقدر يفتح محادثة معاك</li>
+                <li>المادة، المستويات، المحافظة والمناطق</li>
+                <li>سعر الحصة، طريقة الحضور، المواعيد، والنبذة</li>
+              </ul>
+            </div>
+            <div>
+              <h3>مش هيظهر</h3>
+              <ul>
+                <li>وقت إرسال الطلب وبلد الاتصال وبصمة مشفّرة للـ IP (للحد من السبام)</li>
+                <li>مفيش صور، ولا إيميل، ولا بيانات دفع — إحنا مش بنطلبهم أصلاً</li>
+              </ul>
+            </div>
+          </div>
+          <label class="check publish-check">
+            <input type="checkbox" id="j-agree" name="agree" required>
+            قرأت اللي فوق، وموافق إن البيانات دي تتنشر في ملفي العام على دَرْس
+          </label>
+          <div class="err" data-err="agree"></div>
+        </div>
+
         <div class="form-grid">
           <div class="form-row">
             <label for="j-name">الاسم</label>
@@ -481,13 +520,6 @@ async function viewJoin() {
             <div class="hint">من غير مبالغة ومن غير وعود درجات. الوصف الواضح بيجيب طلبة أكتر.</div>
             <div class="err" data-err="bio"></div>
           </div>
-          <div class="form-row span2">
-            <label class="check" style="width:fit-content">
-              <input type="checkbox" id="j-agree" name="agree">
-              أوافق إن البيانات دي تتنشر في ملفي العام على دَرْس
-            </label>
-            <div class="err" data-err="agree"></div>
-          </div>
           <div class="hp" aria-hidden="true"><label>موقعك<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
         </div>
         <div class="form-foot">
@@ -533,7 +565,8 @@ async function viewJoin() {
           <span class="ok">${ic("check")}</span>
           <h2>تمام، طلبك محفوظ</h2>
           <p>بنراجع الطلبات قبل النشر. أول ما ملفك ينشر، هتلاقيه في البحث، والطلبة هيكلموك على واتساب اللي كتبته.</p>
-          <p class="hint">لو عايز تعدّل أي حاجة في الطلب، ابعتلنا على نفس رقم الواتساب اللي سجلت بيه.</p>
+          <p>بعد النشر، لو حبيت تعدّل حاجة أو تشيل ملفك: افتح صفحتك على الموقع واضغط <b>«بلّغ عن تعديل أو حذف»</b>، وهتلاقيها تحت زر الواتساب. الرسالة بتوصل لمحمود مباشرة، وبننفّذ الطلب من لوحة الإدارة.</p>
+          <p class="hint">قبل النشر تقدر تبعت أي تعديل على نفس رقم الواتساب اللي سجلت بيه.</p>
           <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
             <a class="btn btn-ghost" href="/search">شوف المدرّسين</a>
             <a class="btn btn-primary" href="/join">سجّل مدرّس تاني</a>

@@ -21,9 +21,3 @@ migrations_dir = "migrations"
 [[kv_namespaces]]
 binding = "RATE"
 id = "1383acc5a22e4a5a8d4b50765e744ff9"
-
-# ملفات الهجرة بتتحمّل كنص عشان الـ Worker يقدر يشغّلها لو التوكن مش مسموح له بـ D1 من الـ CLI
-[[rules]]
-type = "Text"
-globs = ["**/*.sql"]
-fallthrough = true

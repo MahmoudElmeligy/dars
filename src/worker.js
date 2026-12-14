@@ -1,6 +1,3 @@
-import initSql from "../migrations/0001_init.sql";
-import seedSql from "../migrations/0002_seed_examples.sql";
-
 const json = (data, init = {}) =>
   new Response(JSON.stringify(data), {
     ...init,
@@ -411,25 +408,10 @@ async function api(request, env, url) {
     return json({ ok: true, hidden: info.meta?.changes || 0 });
   }
 
-  if (path === "/api/admin/migrate" && method === "POST") {
-    // بنقسّم ملفات الهجرة لبيانات منفصلة ونشغّلها في معاملات صغيرة
-    const run = async (sql) => {
-      const stmts = sql
-        .replace(/^\s*--.*$/gm, "")
-        .split(";")
-        .map((s) => s.trim())
-        .filter((s) => s && !/^PRAGMA\b/i.test(s));
-      for (let i = 0; i < stmts.length; i += 40) {
-        await env.DB.batch(stmts.slice(i, i + 40).map((s) => env.DB.prepare(s)));
-      }
-      return stmts.length;
-    };
-    const n1 = await run(initSql);
-    const n2 = await run(seedSql);
-    await audit(env, "admin", "migrate", "schema");
-    const t = await env.DB.prepare("SELECT COUNT(*) AS n FROM tutors").first();
-    const s = await env.DB.prepare("SELECT COUNT(*) AS n FROM signups").first();
-    return json({ ok: true, statements: n1 + n2, tutors: t.n, signups: s.n });
+  // مسار الهجرة مقفول عن قصد: مش بيتفتح بمجرد إن معاك كلمة سر الإدارة.
+  // الهجرات بتتشغّل من D1 console في لوحة Cloudflare، أو من wrangler d1 لو التوكن له صلاحية D1.
+  if (path.startsWith("/api/admin/migrate")) {
+    return json({ error: "disabled", detail: "run migrations from the Cloudflare D1 console, or wrangler d1 with a D1-scoped token" }, { status: 410 });
   }
 
   return json({ error: "not_found" }, { status: 404 });
