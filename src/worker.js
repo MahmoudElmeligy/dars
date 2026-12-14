@@ -1,3 +1,6 @@
+import initSql from "../migrations/0001_init.sql";
+import seedSql from "../migrations/0002_seed_examples.sql";
+
 const json = (data, init = {}) =>
   new Response(JSON.stringify(data), {
     ...init,
@@ -408,10 +411,29 @@ async function api(request, env, url) {
     return json({ ok: true, hidden: info.meta?.changes || 0 });
   }
 
-  // مسار الهجرة مقفول عن قصد: مش بيتفتح بمجرد إن معاك كلمة سر الإدارة.
-  // الهجرات بتتشغّل من D1 console في لوحة Cloudflare، أو من wrangler d1 لو التوكن له صلاحية D1.
+  // مسار الهجرة مقفول في الإنتاج: MIGRATE_ENABLED مش متظبّط هناك، فبيرجع 410 لكل حد.
+  // في بيئة staging بس (MIGRATE_ENABLED=1) بيشغّل ملفات الهجرة نفسها اللي في migrations/.
   if (path.startsWith("/api/admin/migrate")) {
-    return json({ error: "disabled", detail: "run migrations from the Cloudflare D1 console, or wrangler d1 with a D1-scoped token" }, { status: 410 });
+    if (env.MIGRATE_ENABLED !== "1") {
+      return json({ error: "disabled", detail: "run migrations from the Cloudflare D1 console, or wrangler d1 with a D1-scoped token" }, { status: 410 });
+    }
+    const run = async (sql) => {
+      const stmts = sql
+        .replace(/^\s*--.*$/gm, "")
+        .split(";")
+        .map((x) => x.trim())
+        .filter((x) => x && !/^PRAGMA\b/i.test(x));
+      for (let i = 0; i < stmts.length; i += 40) {
+        await env.DB.batch(stmts.slice(i, i + 40).map((x) => env.DB.prepare(x)));
+      }
+      return stmts.length;
+    };
+    const n1 = await run(initSql);
+    const n2 = await run(seedSql);
+    await audit(env, "admin", "migrate", "schema");
+    const t = await env.DB.prepare("SELECT COUNT(*) AS n FROM tutors").first();
+    const s2 = await env.DB.prepare("SELECT COUNT(*) AS n FROM signups").first();
+    return json({ ok: true, statements: n1 + n2, tutors: t.n, signups: s2.n });
   }
 
   return json({ error: "not_found" }, { status: 404 });
@@ -420,13 +442,22 @@ async function api(request, env, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname.startsWith("/api/")) {
-      try {
-        return await api(request, env, url);
-      } catch (err) {
-        return json({ error: "server_error", message: String(err && err.message || err).slice(0, 200) }, { status: 500 });
-      }
+    const out = url.pathname.startsWith("/api/")
+      ? await (async () => {
+          try {
+            return await api(request, env, url);
+          } catch (err) {
+            return json({ error: "server_error", message: String(err && err.message || err).slice(0, 200) }, { status: 500 });
+          }
+        })()
+      : await env.ASSETS.fetch(request);
+
+    // بيئة staging متظبّط عليها STAGING=1: مبتتأرشفش في محركات البحث
+    if (env.STAGING === "1") {
+      const r = new Response(out.body, out);
+      r.headers.set("x-robots-tag", "noindex, nofollow");
+      return r;
     }
-    return env.ASSETS.fetch(request);
+    return out;
   },
 };
