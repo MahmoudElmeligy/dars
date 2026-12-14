@@ -21,3 +21,31 @@ migrations_dir = "migrations"
 [[kv_namespaces]]
 binding = "RATE"
 id = "1383acc5a22e4a5a8d4b50765e744ff9"
+
+# ملفات الهجرة بتتحمّل كنص عشان بيئة staging تقدر تشغّلها (الإنتاج مقفول بـ MIGRATE_ENABLED)
+[[rules]]
+type = "Text"
+globs = ["**/*.sql"]
+fallthrough = true
+
+# ---------- بيئة الاختبار: قاعدة بيانات منفصلة تمامًا ----------
+# النشر: npx wrangler deploy --env staging  →  https://dars-staging.awel-shoghlana.workers.dev
+[env.staging]
+name = "dars-staging"
+
+[env.staging.vars]
+SITE_NAME = "دَرْس (staging)"
+MIGRATE_ENABLED = "1"
+STAGING = "1"
+
+[env.staging.assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+not_found_handling = "single-page-application"
+
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "dars-staging"
+database_id = "73e286ad-742a-4803-a303-823187704d6a"
+migrations_dir = "migrations"
